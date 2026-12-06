@@ -19,7 +19,7 @@ export function plan(courses,{passed=[],limit=12,defer=null,horizon=12,reference
  const all=(1<<courses.length)-1;
  const start=passed.reduce((m,id)=>m|(bits[id]??0),0);
  const prepared=courses.map(c=>({...c,bit:bits[c.id],need:c.requires.reduce((m,id)=>m|bits[id],0)}));
- let states=new Map([[start,{lists:[],cost:0}]]);
+ let states=new Map([[start,{lists:[],cost:0,fill:0}]]);
  for(let term=0;term<horizon;term++){
   if(states.has(all))return finish(states.get(all).lists,term-1);
   const next=new Map();
@@ -28,7 +28,9 @@ export function plan(courses,{passed=[],limit=12,defer=null,horizon=12,reference
    function combine(i,taken,credits,list,cost){
     if(i===eligible.length){
      const mask=done|taken;
-     if(!next.has(mask)||cost<next.get(mask).cost)next.set(mask,{lists:[...state.lists,list],cost});
+     const fill=reference&&term===0?credits:state.fill;
+     const previous=next.get(mask);
+     if(!previous||fill>previous.fill||(fill===previous.fill&&cost<previous.cost))next.set(mask,{lists:[...state.lists,list],cost,fill});
      return;
     }
     const c=eligible[i];
