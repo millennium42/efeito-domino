@@ -94,7 +94,16 @@ function explain(){
  out.append(el('p',`${change.name}: ${date(from)} → ${date(to)}. ${offering(change)}.`));
  if(path){
   const seq=el('div',undefined,'chain');
-  [...path.chain].reverse().forEach((id,i)=>{if(i)seq.append(el('b','→'));seq.append(el('span',byId[id].name));});out.append(seq);
+  const chain=[...path.chain].reverse();
+  chain.forEach((id,i)=>{if(i)seq.append(el('b','→'));seq.append(el('span',byId[id].name));});out.append(seq);
+  for(let i=1;i<chain.length;i++){
+   const annual=current.changes.find(c=>c.id===chain[i]);
+   const prerequisiteTerm=current.b.when[chain[i-1]];
+   if(annual?.offering&&annual.later&&Number.isFinite(annual.from)&&Number.isFinite(annual.to)&&prerequisiteTerm>=annual.from){
+    out.append(el('p',`${annual.name} só é ofertada no ${annual.offering}º semestre de cada ano. Como o pré-requisito não fica pronto antes da oferta de ${date(annual.from)}, ela passa pra ${date(annual.to)}.`,'window-note'));
+    break;
+   }
+  }
  }else if(j.mode==='pause'){
   out.append(el('p','O novo plano começa com um intervalo sem aulas e recalcula as ofertas disponíveis na volta.'));
  }else if(j.mode==='load'){
