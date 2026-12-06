@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="description" content="Compare decisões de matrícula com um grafo de pré-requisitos, sem enviar dados a um servidor."><title>Efeito Dominó · Simulador de matrícula</title><link rel="stylesheet" href="./style.css"></head>
+<body>
+<header class="wrap top"><div class="brand"><span class="mark" aria-hidden="true">⠿</span> Efeito Dominó</div><span class="chip"><span class="dot"></span> Demo acadêmica</span></header>
+<main class="wrap">
+<section class="intro"><p class="kicker">PLANEJAMENTO ACADÊMICO</p><h1>Uma cadeira muda<br><em>o semestre inteiro.</em></h1><p class="subtitle">Compare dois planos de matrícula e veja o que atrasa, por quê e o que dá pra adiantar no lugar.</p></section>
+<section class="controls" aria-label="Configurar cenário">
+<div><span class="kicker">01 / DECISÃO</span><label for="course">Qual cadeira tu quer adiar?</label><select id="course" disabled></select></div>
+<div><span class="kicker">02 / LIMITE</span><label for="limit">Créditos por semestre</label><select id="limit"><option>8</option><option selected>12</option><option>16</option><option>20</option></select></div>
+<details class="completed"><summary>Disciplinas já concluídas</summary><div id="passed"></div></details>
+</section>
+<div id="status" role="status">Abrindo o grafo Relate…</div>
+<section id="result" hidden aria-label="Resultado da comparação">
+<div class="impact"><div><p class="kicker">IMPACTO NA FORMATURA SIMULADA</p><h2 id="impact"></h2><p id="impact-copy"></p></div><div class="metrics"><div><strong id="delayed"></strong><span>cadeiras ficam pra depois</span></div><div><strong id="advanced"></strong><span>podem ser adiantadas</span></div></div></div>
+<div class="section-head"><div><p class="kicker">OS DOIS CAMINHOS</p><h2>Compare os planos</h2></div><label class="toggle"><input id="changes" type="checkbox" checked> Só mudanças</label></div>
+<div id="plans" class="plans"></div>
+<section id="why" class="why"><p class="kicker">A CADEIA DE PRÉ-REQUISITOS</p><h2>Por que atrasa?</h2><label for="chainTarget" class="sr">Disciplina para explicar</label><select id="chainTarget"></select><div id="explain"></div><p id="alternative"></p></section>
+</section>
+</main>
+<footer class="wrap foot"><span>Dados fictícios. Sem vínculo com a UFSM.</span><span>Grafo consultado localmente com Relate · Nenhum dado enviado</span></footer>
+<script type="module" src="./app.js"></script></body></html>
