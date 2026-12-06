@@ -1,21 +1,37 @@
-<!doctype html>
-<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="description" content="Compare decisões de matrícula com um grafo de pré-requisitos, sem enviar dados a um servidor."><title>Efeito Dominó · Simulador de matrícula</title><link rel="stylesheet" href="./style.css"></head>
-<body>
-<header class="wrap top"><div class="brand"><span class="mark" aria-hidden="true">⠿</span> Efeito Dominó</div><span class="chip"><span class="dot"></span> Demo acadêmica</span></header>
-<main class="wrap">
-<section class="intro"><p class="kicker">PLANEJAMENTO ACADÊMICO</p><h1>Uma cadeira muda<br><em>o semestre inteiro.</em></h1><p class="subtitle">Compare dois planos de matrícula e veja o que atrasa, por quê e o que dá pra adiantar no lugar.</p></section>
-<section class="controls" aria-label="Configurar cenário">
-<div><span class="kicker">01 / DECISÃO</span><label for="course">Qual cadeira tu quer adiar?</label><select id="course" disabled></select></div>
-<div><span class="kicker">02 / LIMITE</span><label for="limit">Créditos por semestre</label><select id="limit"><option>8</option><option selected>12</option><option>16</option><option>20</option></select></div>
-<details class="completed"><summary>Disciplinas já concluídas</summary><div id="passed"></div></details>
-</section>
-<div id="status" role="status">Abrindo o grafo Relate…</div>
-<section id="result" hidden aria-label="Resultado da comparação">
-<div class="impact"><div><p class="kicker">IMPACTO NA FORMATURA SIMULADA</p><h2 id="impact"></h2><p id="impact-copy"></p></div><div class="metrics"><div><strong id="delayed"></strong><span>cadeiras ficam pra depois</span></div><div><strong id="advanced"></strong><span>podem ser adiantadas</span></div></div></div>
-<div class="section-head"><div><p class="kicker">OS DOIS CAMINHOS</p><h2>Compare os planos</h2></div><label class="toggle"><input id="changes" type="checkbox" checked> Só mudanças</label></div>
-<div id="plans" class="plans"></div>
-<section id="why" class="why"><p class="kicker">A CADEIA DE PRÉ-REQUISITOS</p><h2>Por que atrasa?</h2><label for="chainTarget" class="sr">Disciplina para explicar</label><select id="chainTarget"></select><div id="explain"></div><p id="alternative"></p></section>
-</section>
+<!doctype html><html lang="pt-BR">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Simule e compare decisões de matrícula com um grafo de pré-requisitos."><title>Efeito Dominó · Planejador de matrícula</title><link rel="stylesheet" href="./style.css?v=2"></head>
+<body><a href="#conteudo" class="skip">Pular para o conteúdo</a>
+<header class="head"><div class="frame top">
+ <a class="brand" href="./" aria-label="Efeito Dominó, início"><span class="mark" aria-hidden="true"><i></i><i></i><i></i></span>Efeito Dominó</a>
+ <nav aria-label="Seções"><a href="#simular">Simular</a><a href="#grade">Grade</a><a href="#metodo">Como funciona</a></nav><span class="demo">DEMONSTRAÇÃO</span>
+</div></header>
+<main class="frame" id="conteudo">
+ <header class="intro"><div><p class="eyebrow">PLANEJADOR DE MATRÍCULA</p><h1>Se o plano mudar,<br>o que muda na grade?</h1><p>Compare dois caminhos antes de decidir quais cadeiras cursar. As datas são simuladas, não são da UFSM.</p></div>
+ <aside class="guide"><span>EXEMPLO DE PRÉ-REQUISITOS</span><ol><li>Controle I</li><li>Controle II</li><li>Integração de Sistemas</li></ol><small>Uma oferta anual pode mudar o caminho inteiro.</small></aside></header>
+ <section id="simular" aria-labelledby="j-heading"><h2 id="j-heading">O que mudou?</h2><div id="journeys" class="journeys"></div>
+ <div class="workspace">
+  <aside class="settings" aria-labelledby="s-heading"><h2 id="s-heading">Seu cenário</h2><p id="case-note"></p>
+  <label id="course-field" for="course">Disciplina<select id="course"></select></label>
+  <label id="delay-field" for="delay">Por quantos semestres<select id="delay"><option value="1">1 semestre</option><option value="2">2 semestres</option><option value="3">3 semestres</option></select></label>
+  <label id="limit-field" for="limit">Créditos no novo cenário<select id="limit"><option value="4">4 créditos</option><option value="8">8 créditos</option><option value="12">12 créditos</option><option value="16">16 créditos</option><option value="20">20 créditos</option></select></label>
+  <details id="history"><summary>Editar cadeiras concluídas <span id="passed-count"></span></summary><div id="passed"></div></details>
+  <button id="reset" type="button" class="text-button">Restaurar exemplo</button>
+  </aside>
+  <div class="results">
+   <div id="status" role="status">Carregando as dependências da grade…</div>
+   <section id="result" hidden aria-label="Resultado">
+   <div class="impact" aria-live="polite"><div><p class="eyebrow">CONCLUSÃO DAS OBRIGATÓRIAS</p><h2 id="impact"></h2><p id="impact-copy"></p></div><dl><div><dt>Mais tarde</dt><dd id="delayed"></dd></div><div><dt>Mais cedo</dt><dd id="advanced"></dd></div></dl></div>
+   <div class="result-tools"><h2>Planos lado a lado</h2><label><input id="changes" type="checkbox" checked> Só mudanças</label></div>
+   <div id="plans" class="plans"></div>
+   <section class="why" aria-labelledby="why-title"><div><h2 id="why-title">Por que essa data mudou?</h2><label for="chainTarget">Disciplina afetada<select id="chainTarget"></select></label></div><div id="explain"></div><p id="alternative"></p></section>
+   <div class="actions"><button id="copy" type="button" class="primary">Copiar link do cenário</button><button id="export" type="button">Baixar comparação em CSV</button><span id="feedback" role="status"></span></div>
+   </section>
+  </div>
+ </div></section>
+ <section id="grade" class="catalog"><div class="section-head"><div><p class="eyebrow">CATÁLOGO FICTÍCIO</p><h2>Explore a grade</h2></div><label for="search">Buscar disciplina<input id="search" type="search" placeholder="Nome ou código"></label></div>
+ <p>Consulte créditos, oferta e o que precisa ser concluído antes.</p><div id="courses" class="courses"></div></section>
+ <section id="metodo" class="method"><h2>Como funciona</h2><p>O Relate consulta as dependências. O simulador testa combinações respeitando oferta e créditos e procura o menor prazo de conclusão. O plano base usa 12 créditos por semestre.</p><p>Assumimos aprovação nas disciplinas planejadas. Não simulamos disputa por vagas, choque de horários, equivalências oficiais ou oferta futura incerta. O horizonte é de seis anos.</p></section>
 </main>
-<footer class="wrap foot"><span>Dados fictícios. Sem vínculo com a UFSM.</span><span>Grafo consultado localmente com Relate · Nenhum dado enviado</span></footer>
-<script type="module" src="./app.js"></script></body></html>
+<footer class="frame foot"><span>Efeito Dominó · Dados fictícios, sem vínculo com a UFSM.</span><a href="https://github.com/millennium42/efeito-domino">Código e documentação ↗</a></footer>
+<script type="module" src="./app.js?v=2"></script>
+</body></html>

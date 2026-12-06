@@ -30,3 +30,30 @@ test('limite de créditos, ofertas e pré-requisitos em todos os semestres',()=>
 });
 test('grade cíclica é rejeitada',()=>assert.throws(()=>validate([{id:'a',credits:1,offering:0,requires:['a']}]),/Ciclo/));
 test('horizonte insuficiente não vira conclusão fictícia',()=>assert.equal(plan(catalog,{horizon:1}).end,null));
+
+import {configs,compare} from '../docs/journeys.js';
+const scenario=(mode,overrides={})=>configs({mode,course:'CIR',delay:1,limit:8,passed:new Set(defaultPassed),...overrides});
+test('refazer Circuitos devolve a cadeira ao plano e recalcula Instrumentação',()=>{
+ const c=scenario('retry'),a=plan(catalog,c.base),b=plan(catalog,c.option);
+ const moves=compare(catalog,a,b,c.base.passed,c.option.passed);
+ assert.equal(moves.find(x=>x.id==='CIR').from,-1);
+ assert.ok(b.when.INS>b.when.CIR);
+});
+test('pausa em dois semestres impede todas as matrículas na janela',()=>{
+ const c=scenario('pause',{delay:2}),b=plan(catalog,c.option);
+ assert.deepEqual(b.lists.slice(0,2),[[],[]]);assert.ok(b.when.CI>=2);
+});
+test('adiamento múltiplo de semestre respeita a próxima oferta anual',()=>{
+ const c=scenario('delay',{course:'CI',delay:2}),b=plan(catalog,c.option);
+ assert.equal(b.when.CI,2);assert.equal(b.when.CII,3);
+});
+test('reduzir teto não muda plano base nem viola limite',()=>{
+ const c=scenario('load'),a=plan(catalog,c.base),b=plan(catalog,c.option);
+ assert.equal(c.base.limit,12);assert.ok(b.end>=a.end);
+ assert.ok(b.lists.every(ids=>ids.reduce((n,id)=>n+catalog.find(c=>c.id===id).credits,0)<=8));
+});
+test('oferta anual e créditos incompatíveis não inventam um plano de conclusão',()=>{
+ const data=[{id:'x',name:'Laboratório',credits:6,offering:2,requires:[]}];
+ assert.equal(plan(data,{limit:4}).end,null);
+ assert.equal(plan(data,{limit:8}).when.x,1);
+});

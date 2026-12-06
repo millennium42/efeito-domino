@@ -13,7 +13,7 @@ export function validate(courses){
  }
  for(const c of courses)visit(c.id);
 }
-export function plan(courses,{passed=[],limit=12,defer=null,horizon=12,reference=null}={}){
+export function plan(courses,{passed=[],limit=12,defer=null,horizon=12,reference=null,notBefore={},limits={}}={}){
  validate(courses);
  const bits=Object.fromEntries(courses.map((c,i)=>[c.id,1<<i]));
  const all=(1<<courses.length)-1;
@@ -22,9 +22,9 @@ export function plan(courses,{passed=[],limit=12,defer=null,horizon=12,reference
  let states=new Map([[start,{lists:[],cost:0,fill:0}]]);
  for(let term=0;term<horizon;term++){
   if(states.has(all))return finish(states.get(all).lists,term-1);
-  const next=new Map();
+  const next=new Map(), termLimit=limits[term]??limit;
   for(const [done,state] of states){
-   const eligible=prepared.filter(c=>!(done&c.bit)&&(done&c.need)===c.need&&(!c.offering||c.offering===term%2+1)&&!(term===0&&c.id===defer));
+   const eligible=prepared.filter(c=>!(done&c.bit)&&(done&c.need)===c.need&&(!c.offering||c.offering===term%2+1)&&term>=(notBefore[c.id]??0)&&!(term===0&&c.id===defer));
    function combine(i,taken,credits,list,cost){
     if(i===eligible.length){
      const mask=done|taken;
@@ -34,7 +34,7 @@ export function plan(courses,{passed=[],limit=12,defer=null,horizon=12,reference
      return;
     }
     const c=eligible[i];
-    if(credits+c.credits<=limit)combine(i+1,taken|c.bit,credits+c.credits,[...list,c.id],cost+(reference&&reference[c.id]!==undefined?Math.abs(term-reference[c.id]):term));
+    if(credits+c.credits<=termLimit)combine(i+1,taken|c.bit,credits+c.credits,[...list,c.id],cost+(reference&&reference[c.id]!==undefined?Math.abs(term-reference[c.id]):term));
     combine(i+1,taken,credits,list,cost);
    }
    combine(0,0,0,[],state.cost);

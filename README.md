@@ -29,3 +29,13 @@ The planner explores feasible credit-bounded subsets term by term, preserving th
 Use a new public repository. Push the contents of this folder to `main`. In **Settings → Pages**, choose **Deploy from a branch → main → /docs → Save**. The site is fully static and its assets are relative, so no GitHub Actions setup is needed. Add the repository topic **relate**, as required by the hackathon. Verify the published page loads and shows the expected change in the default scenario.
 
 AI-assisted development: ChatGPT assisted with initial design, code, documentation, and test preparation. Review this disclosure before submitting and add any further AI use.
+
+## Jornadas da versão 2
+
+- **Adiar uma cadeira:** escolha o componente e a duração do adiamento.
+- **Refazer uma cadeira:** remova do histórico simulado uma disciplina que o plano base considerava concluída e recalcule as dependentes.
+- **Ajustar a carga:** compare o teto de 12 créditos com outro teto.
+- **Pausar os estudos:** deixe de um a três semestres sem matrículas antes de retomar.
+- Explore as dependências no catálogo, copie um link que guarda apenas parâmetros fictícios na URL ou baixe um CSV comparativo.
+
+Referências de projeto, não dependências em produção: [about-my-tool-box](https://github.com/CodeHouse042/about-my-tool-box) para documentar e verificar a entrega; [frontend-design](https://github.com/anthropics/skills/tree/main/skills/frontend-design) para direção visual e hierarquia tipográfica; [histórico do projeto FonoLife](https://github.com/millennium42/fonolifeProd) como referência de organizar o produto por jornada. Nenhum código desses repositórios foi copiado.
