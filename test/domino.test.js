@@ -12,6 +12,7 @@ test('Relate real: carrega 13 cadeiras e encontra cadeia transitiva',async()=>{
  const b=plan(data,{passed:defaultPassed,defer:'CI',reference:a.when});
  assert.equal(termName(a.when.CII),'2027/2');assert.equal(termName(b.when.CII),'2028/2');
  assert.equal(b.end-a.end,2);
+ assert.ok(b.lists[0].some(id=>a.when[id]>0), "uses the free slot to move a course forward");
  db.close();
 });
 test('limite de créditos, ofertas e pré-requisitos em todos os semestres',()=>{
