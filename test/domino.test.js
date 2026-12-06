@@ -44,7 +44,8 @@ test('pausa em dois semestres impede todas as matrículas na janela',()=>{
  assert.deepEqual(b.lists.slice(0,2),[[],[]]);assert.ok(b.when.CI>=2);
 });
 test('adiamento múltiplo de semestre respeita a próxima oferta anual',()=>{
- const c=scenario('delay',{course:'CI',delay:2}),b=plan(catalog,c.option);
+ const args={mode:'delay',course:'CI',delay:2,limit:12,passed:new Set(defaultPassed)};
+ const a=plan(catalog,configs(args).base),b=plan(catalog,configs(args,a.when).option);
  assert.equal(b.when.CI,2);assert.equal(b.when.CII,3);
 });
 test('reduzir teto não muda plano base nem viola limite',()=>{
@@ -56,4 +57,17 @@ test('oferta anual e créditos incompatíveis não inventam um plano de conclus�
  const data=[{id:'x',name:'Laboratório',credits:6,offering:2,requires:[]}];
  assert.equal(plan(data,{limit:4}).end,null);
  assert.equal(plan(data,{limit:8}).when.x,1);
+});
+
+
+test('adiar Controle II por um semestre conta a partir da data no plano base',()=>{
+ const args={mode:'delay',course:'CII',delay:1,limit:12,passed:new Set(defaultPassed)};
+ const a=plan(catalog,configs(args).base);
+ const b=plan(catalog,{...configs(args,a.when).option,reference:a.when});
+ assert.equal(termName(a.when.CII),'2027/2');
+ assert.equal(termName(b.when.CII),'2028/2');
+ assert.equal(termName(b.when.CAP),'2029/2');
+});
+test('adiamento sem data-base informa o limite em vez de fabricar uma data',()=>{
+ assert.throws(()=>configs({mode:'delay',course:'absent',delay:1,limit:12,passed:[]},{}),/não tem data/);
 });

@@ -2,7 +2,9 @@
 
 **Postpone one course. See what it delays, why, and what you can take instead.**
 
-A bilingual overview for the Relate by Neo4j Hackathon. The demo UI is in Brazilian Portuguese. The academic catalog is fictional; there is no affiliation with UFSM.
+Built for the Relate by Neo4j Hackathon. The demo UI is in Brazilian Portuguese and the catalog is fictional; there is no affiliation with UFSM.
+
+**[Live demo](https://millennium42.github.io/efeito-domino/) · [60-second English guide](https://millennium42.github.io/efeito-domino/guide-en.html) · [Persistent Relate store](docs/catalog.rl)**
 
 ## Run locally
 
@@ -14,11 +16,22 @@ npm start
 npm test
 ```
 
-On launch, leave **Controle I** selected and the default 12-credit limit. The base plan takes **Controle II** in 2027/2. Deferring **Controle I** moves **Controle II** to 2028/2 because its prerequisite must be completed first and it is offered only in even-numbered terms. Choose **Projeto Final** in the explanation section to see the full chain. Try a different credit limit and uncheck **Só mudanças** to see both complete plans.
+On launch, leave **Controle I** selected and the default 12-credit limit. The base plan takes **Controle II** in 2027/2. Deferring **Controle I** moves **Controle II** to 2028/2 because its prerequisite must be completed first and it is offered only in even-numbered terms. The explanation opens on **Projeto Final** (Capstone), with the full prerequisite chain and the missed annual offering. Set **Disciplina** to **Controle II** to check the regression case: deferring it by one term moves it from 2027/2 to 2028/2, rather than leaving the baseline unchanged. Uncheck **Só mudanças** to see both complete plans.
 
 ## Relate usage
 
-The browser creates a real Relate database via `@relate/relate-wasm` 1.5.0. Cypher ingests a reproducible seed from `docs/data.js`; the UI does not fake the graph with a JavaScript copy of the data. The solver consumes the graph's course and edge query results, and Cypher variable-length path queries produce the explanation traces. The default seeded graph and paths are recreated on every load. There is no durable store provided in the demo; the seed and visible paths make the graph inspectable. Data stays on the device. See the upstream Apache-2.0 license in `docs/vendor/LICENSE`.
+The browser creates a real Relate database via `@relate/relate-wasm` 1.5.0. Cypher ingests a reproducible seed from `docs/data.js`; the UI does not fake the graph with a JavaScript copy of the data. The solver consumes the graph's course and edge query results, and Cypher variable-length path queries produce the explanation traces. The default seeded graph and paths are recreated on every load. The public demo builds an in-memory graph so it can run without a server; the equivalent persistent graph for inspection is committed as `docs/catalog.rl`. Data stays on the device. See the upstream Apache-2.0 license in `docs/vendor/LICENSE`.
+
+## Inspect the persistent Relate store
+
+With Python 3.9+ (a virtual environment is recommended):
+
+```sh
+python -m pip install relate-db==1.5.0
+python tools/relate_store.py inspect
+```
+
+Expected: **13 courses, 11 prerequisite links**, including the path from `Controle I` to `Projeto Final`. The inspector opens the file in read-only mode. The same catalog and direction of relationships are used in the browser and in the native store. To compare all persisted links with the browser catalog, use `python tools/relate_store.py verify`. To regenerate it from `docs/data.js`, use `python tools/relate_store.py build`. The last two commands also require Node.js.
 
 ## Planning model
 

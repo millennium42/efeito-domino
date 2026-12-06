@@ -1,0 +1,12 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Judge guide · Efeito Dominó</title><link rel="stylesheet" href="./style.css?v=3"></head><body>
+<header class="head"><div class="frame top"><a class="brand" href="./">Efeito Dominó</a><a href="https://github.com/millennium42/efeito-domino">Source repository ↗</a></div></header>
+<main class="frame">
+ <header class="intro"><div><p class="eyebrow">RELATE BY NEO4J HACKATHON</p><h1>Judge guide</h1><p>See how a one-term decision changes a multi-year enrollment plan. Sample data, no sign-in.</p></div></header>
+ <section class="method"><h2>Try it in 60 seconds</h2><ol>
+  <li><a href="./">Open the live demo</a>. Keep <b>Adiar uma cadeira</b> (Defer a course), <b>Controle I</b>, and <b>1 semestre</b> selected.</li>
+  <li>Read the chain from Control I to the Capstone. Control II is offered only in the second term of each year. It moves from <b>2027/2 to 2028/2</b>, and the simulated completion date moves from <b>2028/2 to 2029/2</b>.</li>
+  <li>Check the suggested replacement: Computer Vision can be taken in 2027/1. The two plans below show what moved.</li>
+  <li>To try a second case, change <b>Disciplina</b> (Course) to <b>Controle II</b>. Deferring this course by one term still pushes it to 2028/2 because it is offered yearly.</li>
+ </ol></section>
+ <section class="method"><h2>Inspect the graph</h2><p>Relate WebAssembly runs parameterized Cypher in the browser. The UI builds the explanation from paths returned by Relate. The same catalog is available as a <a href="./catalog.rl" download>persistent Relate store</a> for native inspection. For the query and reproduction steps, see the <a href="https://github.com/millennium42/efeito-domino#inspect-the-persistent-relate-store">README</a>.</p><p>The browser demo uses a reconstructible in-memory graph; the download is the equivalent native store, not a file the browser needs to load.</p></section>
+</main></body></html>

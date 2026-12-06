@@ -1,7 +1,7 @@
 import {catalog,defaultPassed} from './data.js';
 import {graph} from './graph.js';
-import {plan,termName} from './planner.js?v=2';
-import {journeys,configs,compare} from './journeys.js?v=2';
+import {plan,termName} from './planner.js?v=3';
+import {journeys,configs,compare} from './journeys.js?v=3';
 
 const $=id=>document.getElementById(id);
 const el=(tag,txt,cls)=>{const e=document.createElement(tag);if(txt!==undefined)e.textContent=txt;if(cls)e.className=cls;return e;};
@@ -12,7 +12,7 @@ const query=new URLSearchParams(location.search);
 let j=journeys.find(x=>x.id===query.get('j'))||journeys[0];
 let passed=new Set(query.has('p')?query.get('p').split(',').filter(id=>catalog.some(c=>c.id===id)):defaultPassed);
 let db,courses,byId,current;
-const notes={delay:'Compare cursar agora com deixar a cadeira para depois.',retry:'Selecione uma cadeira que o plano base tratava como concluída. O novo plano simula refazê-la.',load:'O plano base mantém 12 créditos. O novo teto vale em todos os semestres.',pause:'A pausa deixa os primeiros semestres do novo cenário sem disciplinas.'};
+const notes={delay:'Adie a disciplina em relação ao semestre previsto no plano base.',retry:'Selecione uma cadeira que o plano base tratava como concluída. O novo plano simula refazê-la.',load:'O plano base mantém 12 créditos. O novo teto vale em todos os semestres.',pause:'A pausa deixa os primeiros semestres do novo cenário sem disciplinas.'};
 const attr=(id,value)=>{const o=$ (id);if([...o.options].some(x=>x.value===String(value)))o.value=String(value);};
 const csvCell=s=>'"'+String(s).replaceAll('"','""')+'"';
 
@@ -61,8 +61,9 @@ function render(){
  if((j.mode==='retry'||j.mode==='delay')&&!course){
   $('status').textContent=j.mode==='retry'?'Marque uma cadeira como concluída no plano base para simular refazê-la.':'Todas as cadeiras já estão marcadas como concluídas. Edite o histórico para testar outro plano.';$('result').hidden=true;current=null;return;
  }
- const conf=configs({mode:j.mode,course,delay,limit,passed});
- const a=plan(courses,conf.base),b=plan(courses,{...conf.option,reference:a.when});
+ const input={mode:j.mode,course,delay,limit,passed};
+ const a=plan(courses,configs(input).base);
+ const conf=configs(input,a.when),b=plan(courses,{...conf.option,reference:a.when});
  const changes=compare(courses,a,b,conf.base.passed,conf.option.passed);
  const later=changes.filter(x=>x.later),earlier=changes.filter(x=>!x.later);
  const delta=a.end!==null&&b.end!==null?b.end-a.end:null;
@@ -70,11 +71,14 @@ function render(){
  $('impact-copy').textContent=`Plano base: ${a.end===null?'incompleto':date(a.end)} · Novo cenário: ${b.end===null?'incompleto':date(b.end)}.`;
  $('delayed').textContent=later.length;$('advanced').textContent=earlier.length;
  showPlans(a,b,conf,changes);
- const chosen=$('chainTarget').value;
+ const key=[j.id,course,delay,limit,...passed].join('|');
+ const chosen=current?.key===key?$('chainTarget').value:null;
+ const paths=course&&(j.mode==='delay'||j.mode==='retry')?db.paths(course):[];
+ const deepest=paths.filter(p=>changes.some(c=>c.id===p.id&&c.later)).sort((p,q)=>q.chain.length-p.chain.length)[0];
  $('chainTarget').replaceChildren(...changes.map(c=>opt(c.id,c.name)));
- attr('chainTarget',chosen);
+ attr('chainTarget',chosen||deepest?.id);
  $('chainTarget').parentElement.hidden=!changes.length;
- current={a,b,course,delay,limit,changes,paths:course&&(j.mode==='delay'||j.mode==='retry')?db.paths(course):[]};
+ current={a,b,course,delay,limit,changes,paths,key,conf};
  explain();
  const pulled=earlier.filter(c=>Number.isFinite(c.to)).sort((x,y)=>x.to-y.to)[0];
  $('alternative').textContent=pulled?`Dá pra adiantar ${pulled.name} para ${date(pulled.to)}.`:delta===null?'Tente mais créditos ou uma pausa menor e compare de novo.':'O novo plano não adianta nenhuma cadeira em relação ao plano base.';
@@ -143,7 +147,7 @@ try{
  };
  $('export').onclick=()=>{
   if(!current)return;
-  const primary=configs({mode:j.mode,course:current.course,delay:current.delay,limit:current.limit,passed});
+  const primary=current.conf;
   const rows=[['Disciplina','Plano base','Novo cenário','Créditos'],...courses.map(c=>[c.name,date(primary.base.passed.includes(c.id)?-1:current.a.when[c.id]),date(primary.option.passed.includes(c.id)?-1:current.b.when[c.id]),c.credits])];
   const url=URL.createObjectURL(new Blob(['\ufeff'+rows.map(row=>row.map(csvCell).join(';')).join('\r\n')],{type:'text/csv;charset=utf-8'}));
   const a=el('a');a.href=url;a.download='efeito-domino-comparacao.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);$('feedback').textContent='CSV gerado.';
