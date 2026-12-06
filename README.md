@@ -22,7 +22,7 @@ The browser creates a real Relate database via `@relate/relate-wasm` 1.5.0. Cyph
 
 ## Planning model
 
-The planner explores feasible credit-bounded subsets term by term, preserving the lowest movement cost for each completed-course state. It minimizes terms to completion, then movement relative to the baseline for the comparison. It assumes known offerings, no seat limits, passing enrolled courses, and all modeled courses required. It does not predict enrollment or approve schedules. An incomplete six-year horizon is shown explicitly.
+The planner explores feasible credit-bounded subsets term by term, preserving the lowest movement cost for each completed-course state. It minimizes terms to completion, then unused capacity in the first term and movement relative to the baseline for the comparison. It assumes known offerings, no seat limits, passing enrolled courses, and all modeled courses required. It does not predict enrollment or approve schedules. An incomplete six-year horizon is shown explicitly.
 
 ## GitHub Pages
 
